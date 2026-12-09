@@ -1,0 +1,443 @@
+mode: rule
+tproxy-port: 7894
+ipv6: false
+log-level: warning
+allow-lan: false
+
+mixed-port: 7890
+external-controller: 127.0.0.1:9090
+
+hosts:
+   ntc.party: 130.255.77.28
+unified-delay: true
+tcp-concurrent: true
+keep-alive-idle: 15
+keep-alive-interval: 15
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+dns:
+  enable: true
+  listen: 127.0.0.1:7874
+  ipv6: false
+
+  default-nameserver:
+    - 45.90.28.219
+    - 45.90.30.219
+    - 76.76.2.22
+    - 76.76.10.22
+
+  nameserver:
+    - https://dns.controld.com/4x7b1mi4kx
+    - https://dns.nextdns.io/a97f6c
+
+  proxy-server-nameserver:
+    - https://1.1.1.1/dns-query
+    - https://8.8.8.8/dns-query
+  
+  nameserver-policy:
+    "+.lan": system
+    "+.local": system
+  
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.0/15
+  fake-ip-filter-mode: rule
+
+  fake-ip-filter:
+    - DOMAIN-SUFFIX,dns.controld.com,real-ip
+    - DOMAIN-SUFFIX,dns.nextdns.io,real-ip
+    - DOMAIN-SUFFIX,lan,real-ip
+    - DOMAIN-SUFFIX,local,real-ip
+    - MATCH,fake-ip
+
+sniffer:
+  enable: true
+  parse-pure-ip: true
+  override-destination: true
+
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+  skip-domain:
+    - '+.lan'
+    - '+.local'
+    - '+.nastuf.ru'
+    - '+.apple.com'
+
+lgbm-auto-update: true
+lgbm-update-interval: 72
+lgbm-url: "https://github.com/vernesong/mihomo/releases/download/LightGBM-Model/Model.bin"
+
+proxies:
+  - name: 🇷🇺 Timedns
+    type: vless
+    server: api.timedns.ru
+    port: 443
+    uuid: 83b8cf82-c97d-427e-8d55-347cbe65fda1
+    network: xhttp
+    tls: true
+    udp: true
+    servername: api.timedns.ru
+    client-fingerprint: chrome
+    xhttp-opts:
+      path: "/assets"
+      host: "api.timedns.ru"
+      mode: packet-up
+
+  - name: 🇷🇺 Bytedns
+    type: vless
+    server: api.bytedns.ru
+    port: 443
+    uuid: 83b8cf82-c97d-427e-8d55-347cbe65fda1
+    network: xhttp
+    tls: true
+    udp: true
+    servername: api.bytedns.ru
+    client-fingerprint: chrome
+    xhttp-opts:
+      path: "/streaming/channel/1"
+      host: "api.bytedns.ru"
+      mode: packet-up
+
+  - name: 🇷🇺 HKGme
+    type: vless
+    server: stream.hkgme.org
+    port: 443
+    uuid: 83b8cf82-c97d-427e-8d55-347cbe65fda1
+    network: xhttp
+    tls: true
+    udp: true
+    servername: stream.hkgme.org
+    client-fingerprint: chrome
+    xhttp-opts:
+      path: "/channel/101"
+      host: "stream.hkgme.org"
+      mode: packet-up
+
+  - name: 🇷🇺 Trust
+    type: trusttunnel
+    server: hkgme.org
+    port: 443
+    username: R0iZ
+    password: YrHmyEodc3nHisQb
+    client-fingerprint: firefox
+    health-check: true
+    udp: true
+    sni: "trust.hkgme.org"
+    alpn:
+      - h2
+
+  - name: 🏠 HomeVPS
+    type: vless
+    server: 94.50.161.86
+    port: 443
+    uuid: 8014e3bf-9dd8-42e2-b7fd-4482e61ff086
+    network: tcp
+    tls: true
+    udp: true
+    flow: xtls-rprx-vision
+    servername: drive.nastuf.ru
+    reality-opts:
+      public-key: "rEeaw3vc2wHzsaNd2L9GNZSic52oAxQYHTtZdXsMDgk"
+      short-id: b516048c0573bb8c
+    client-fingerprint: firefox
+
+proxy-groups:
+  - name: 🌐 PROXY
+    type: select
+    proxies:
+      - ✅ AUTO
+      - ⚡ Smart
+      - 🇷🇺 Timedns
+      - 🇷🇺 Bytedns
+      - 🇷🇺 HKGme
+      - 🇷🇺 Trust
+      - 🏠 HomeVPS
+      - DIRECT
+
+  - name: ⚡ Smart
+    type: smart
+    proxies:
+      - 🇷🇺 Timedns
+      - 🇷🇺 Bytedns
+      - 🇷🇺 HKGme
+      - 🇷🇺 Trust
+      - 🏠 HomeVPS
+    uselightgbm: true
+    prefer-asn: true
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 600
+    timeout: 5000
+    lazy: false
+    ping-config:
+      destination: https://speed.cloudflare.com/__down?bytes=51200
+      http-method: GET
+      interval: 600s
+      sampling: 1
+      timeout: 5s
+
+  - name: ✅ AUTO
+    type: url-test
+    proxies:
+      - 🇷🇺 Timedns
+      - 🇷🇺 Bytedns
+      - 🇷🇺 HKGme
+      - 🇷🇺 Trust
+      - 🏠 HomeVPS
+    url: https://www.gstatic.com/generate_204
+    expected-status: 204
+    interval: 600
+    timeout: 5000
+    tolerance: 20
+    lazy: false
+
+rule-providers:
+  whitelist:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/hydraponique/roscomvpn-geosite/release/mihomo/whitelist.mrs
+    path: ./ruleset/whitelist.mrs
+    proxy: 🌐 PROXY
+    interval: 86400
+
+  runet:
+    behavior: classical
+    type: http
+    format: text
+    url: 'https://raw.githubusercontent.com/itdoginfo/allow-domains/main/Russia/outside-clashx.lst'
+    interval: 86400
+    path: ./ruleset/runet.txt
+    proxy: 🌐 PROXY
+
+  ru-bundle:
+    behavior: domain
+    type: http
+    format: mrs
+    url: 'https://github.com/legiz-ru/mihomo-rule-sets/raw/main/ru-bundle/rule.mrs'
+    interval: 86400
+    path: ./ruleset/ru-bundle.mrs
+    proxy: 🌐 PROXY
+
+  google-play:
+    behavior: domain
+    type: http
+    format: mrs
+    url: "https://cdn.jsdelivr.net/gh/hydraponique/roscomvpn-geosite/release/mihomo/google-play.mrs"
+    interval: 86400
+    path: ./ruleset/google-play.mrs
+    proxy: 🌐 PROXY
+
+  youtube:
+    behavior: classical
+    type: http
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/YouTube/YouTube.yaml"
+    interval: 86400
+    path: ./ruleset/youtube.yaml
+    proxy: 🌐 PROXY
+
+  amazon:
+    behavior: classical
+    type: http
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Amazon/Amazon.yaml"
+    interval: 86400
+    path: ./ruleset/amazon.yaml
+    proxy: 🌐 PROXY
+
+  supercell:
+    behavior: classical
+    type: http
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Supercell/Supercell.yaml"
+    interval: 86400
+    path: ./ruleset/supercell.yaml
+    proxy: 🌐 PROXY
+
+  tcl:
+    behavior: classical
+    type: http
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/TCL/TCL.yaml"
+    interval: 86400
+    path: ./ruleset/tcl.yaml
+    proxy: 🌐 PROXY
+
+  instagram:
+    behavior: classical
+    type: http
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Instagram/Instagram.yaml"
+    interval: 86400
+    path: ./ruleset/instagram.yaml
+    proxy: 🌐 PROXY
+
+  facebook:
+    behavior: classical
+    type: http
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Facebook/Facebook.yaml"
+    interval: 86400
+    path: ./ruleset/facebook.yaml
+    proxy: 🌐 PROXY
+
+  roblox:
+    behavior: classical
+    type: http
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Game/Roblox/Roblox.yaml"
+    interval: 86400
+    path: ./ruleset/roblox.yaml
+    proxy: 🌐 PROXY
+
+  speedtest:
+    behavior: classical
+    type: http
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Speedtest/Speedtest.yaml"
+    interval: 86400
+    path: ./ruleset/speedtest.yaml
+    proxy: 🌐 PROXY
+
+  openai:
+    behavior: classical
+    type: http
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/refs/heads/master/rule/Clash/OpenAI/OpenAI.yaml"
+    interval: 86400
+    path: ./ruleset/openai.yaml
+    proxy: 🌐 PROXY
+
+  gemini:
+    behavior: classical
+    type: http
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Gemini/Gemini.yaml"
+    interval: 86400
+    path: ./ruleset/gemini.yaml
+    proxy: 🌐 PROXY
+
+  discord:
+    behavior: classical
+    type: http
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Discord/Discord.yaml"
+    interval: 86400
+    path: ./ruleset/discord.yaml
+    proxy: 🌐 PROXY
+
+  whatsapp:
+    behavior: classical
+    type: http
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Whatsapp/Whatsapp.yaml"
+    interval: 86400
+    path: ./ruleset/whatsapp.yaml
+    proxy: 🌐 PROXY
+
+  github:
+    behavior: classical
+    type: http
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/GitHub/GitHub.yaml"
+    interval: 86400
+    path: ./ruleset/github.yaml
+    proxy: 🌐 PROXY
+
+  cloudflare:
+    behavior: classical
+    type: http
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Cloudflare/Cloudflare.yaml"
+    interval: 86400
+    path: ./ruleset/cloudflare.yaml
+    proxy: 🌐 PROXY
+
+  oppo:
+    behavior: classical
+    type: http
+    format: yaml
+    url: "https://cdn.jsdelivr.net/gh/blackmatrix7/ios_rule_script@master/rule/Clash/OPPO/OPPO.yaml"
+    interval: 86400
+    path: ./ruleset/oppo.yaml
+    proxy: 🌐 PROXY
+
+  domains:
+    behavior: classical
+    type: http
+    format: yaml
+    url: "https://raw.githubusercontent.com/R0iZ/ownrouterules/refs/heads/main/output/yaml/domains.yaml"
+    interval: 86400
+    path: ./ruleset/domains.yaml
+    proxy: 🌐 PROXY
+
+rules:
+  # Локальные сети — всегда напрямую
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,224.0.0.0/4,DIRECT,no-resolve
+  - IP-CIDR,31.131.253.250/32,🌐 PROXY,no-resolve
+  - IP-CIDR,108.181.60.131/32,🌐 PROXY,no-resolve
+  - IP-CIDR,76.76.2.22/32,DIRECT,no-resolve
+  - IP-CIDR,76.76.10.22/32,DIRECT,no-resolve
+  - RULE-SET,whitelist,DIRECT
+  - RULE-SET,runet,DIRECT
+
+  # Локальные/домашние домены
+  - DOMAIN-SUFFIX,lan,DIRECT
+  - DOMAIN-SUFFIX,local,DIRECT
+  - DOMAIN-SUFFIX,nastuf.ru,DIRECT
+  - DOMAIN-SUFFIX,dns.controld.com,DIRECT
+  - DOMAIN-SUFFIX,dns.nextdns.io,DIRECT
+
+  # Домены самих RU-прокси — DIRECT, чтобы не было петли
+  - DOMAIN-SUFFIX,bytedns.ru,DIRECT
+  - DOMAIN-SUFFIX,timedns.ru,DIRECT
+  - DOMAIN-SUFFIX,hkgme.org,DIRECT
+  - DOMAIN-SUFFIX,vapemania.ru,🇷🇺 Timedns
+
+  #Домены через прокси
+  - DOMAIN-KEYWORD,4pda,🌐 PROXY
+  - DOMAIN-SUFFIX,hp.com,🌐 PROXY
+  - DOMAIN-KEYWORD,cursor,🌐 PROXY
+  - DOMAIN-SUFFIX,allawnos.com,🌐 PROXY
+  - DOMAIN-SUFFIX,allawnofs.com,🌐 PROXY
+  - DOMAIN-SUFFIX,heytapdl.com,🌐 PROXY
+  - DOMAIN-SUFFIX,heytapmobi.com,🌐 PROXY
+  - DOMAIN-SUFFIX,heytapmobile.com,🌐 PROXY
+  - DOMAIN-SUFFIX,stripe.com,🌐 PROXY
+  - DOMAIN-SUFFIX,stripecdn.com,🌐 PROXY
+
+  # Мои домены через прокси
+  - RULE-SET,domains,🌐 PROXY
+  # Основные списки
+  - RULE-SET,oppo,🌐 PROXY
+  - RULE-SET,youtube,🌐 PROXY
+  - RULE-SET,openai,🌐 PROXY
+  - RULE-SET,google-play,🌐 PROXY
+  - RULE-SET,gemini,🌐 PROXY
+  - RULE-SET,discord,🌐 PROXY
+  - RULE-SET,whatsapp,🌐 PROXY
+  - RULE-SET,instagram,🌐 PROXY
+  - RULE-SET,facebook,🌐 PROXY
+  - RULE-SET,github,🌐 PROXY
+  - RULE-SET,amazon,🌐 PROXY
+  - RULE-SET,supercell,🌐 PROXY
+  - RULE-SET,roblox,🌐 PROXY
+  - RULE-SET,tcl,🌐 PROXY
+  - RULE-SET,speedtest,🌐 PROXY
+  - RULE-SET,ru-bundle,🌐 PROXY
+  - RULE-SET,cloudflare,🌐 PROXY
+
+  # Всё остальное напрямую
+  - MATCH,DIRECT
