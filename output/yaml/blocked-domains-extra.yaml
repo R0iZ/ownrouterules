@@ -1,10 +1,10 @@
 # NAME: Blocked Domains Extra
 # AUTHOR: R0iZ
 # REPO: https://github.com/R0iZ/ownrouterules
-# UPDATED: 2026-12-14 11:25:18
+# UPDATED: 2026-12-15 17:28:36
 # DOMAIN-KEYWORD: 1
-# DOMAIN-REGEX: 163
-# TOTAL: 164
+# DOMAIN-REGEX: 162
+# TOTAL: 163
 payload:
   - DOMAIN-KEYWORD,synology
   - DOMAIN-REGEX,(\w+)-static-[0-9]+\.cdntogo\.net$
@@ -156,7 +156,6 @@ payload:
   - DOMAIN-REGEX,.+\.awsdns-cn-[0-9][0-9]\.(biz|com|net|top)$
   - DOMAIN-REGEX,.+\.awsdns-cn-[0-9][a-e0-9]\.cn$
   - DOMAIN-REGEX,.+\.dkr\.ecr\.[^\.]+\.amazonaws\.com$
-  - DOMAIN-REGEX,^(.+\.)*zh\.okaapps\.com$
   - DOMAIN-REGEX,^.+-mihayo\.akamaized\.net$
   - DOMAIN-REGEX,^[0-9]+vod-adaptive\.akamaized\.net$
   - DOMAIN-REGEX,^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$
